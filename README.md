@@ -1,35 +1,21 @@
-# IPCheck CloudFlare Plugin for UserSpice
+# IPCheck CloudFlare (Deprecated)
 
-This plugin will validate the CloudFlare Proxy IP address and return the Real IP address of the user when triggering the ipCheck function.
+On new UserSpice 6.2.1 sites, use native `ipCheck()` without this plugin. When active, plugin version 1.0.0 overrides `ipCheck()` and can return Cloudflare's edge IP instead of the visitor's IP.
 
-UserSpice can be downloaded from their [website](https://userspice.com/) or on [GitHub](https://github.com/mudmin/UserSpice5).
+## Configure native IP detection
 
-## Setting Up
+Check the effective settings under **Admin > Proxy & CDN**, especially after an upgrade. A readable `usersc/includes/trusted_proxies.php` overrides the database presets and trusted proxy list.
 
-### Recommended (via Spice Shaker)
+- If your web server already restores the visitor's IP in `REMOTE_ADDR`, leave PHP proxy mode off.
+- For direct Cloudflare connections where `REMOTE_ADDR` is the edge IP, enable proxy mode and the **Cloudflare** preset. Fresh installs enable both by default.
+- Use **Cloudflare Tunnel** only if all loopback requests come from `cloudflared`. For other proxies, trust only the connecting proxy and the header it sets.
 
-1. Visit Spice Shaker in your Admin Dashboard
-2. Search for "IPCheck CloudFlare"
-3. Press "Download"
-4. Press "Checkout/Install"
-5. Enjoy :)
+See the [UserSpice 6.2.1 proxy guide](https://github.com/mudmin/UserSpice5/blob/f91786dccb2a8158de30d9203f501d98fd4e7631/users/ai/proxies_and_ips.md.php#L69-L92).
 
-### Manually
+After loading `users/init.php`, use the return value of `ipCheck()` for the visitor's IP and `ClientIP::peer()` for the connection IP.
 
-1. Download the Release ZIP
-2. Upload the Plugin Folder to `usersc/plugins`
-3. Visit the Plugin Manager
-4. Press "Install Plugin"
-5. Enjoy :)
+## Migrate an existing site
 
-## Questions or Issues
-
-If you have any issues please open an issue here on GitHub. This includes feature requests. If you wish to resolve an issue, you may complete a pull request. Please do not make a pull request for features without opening an issue first.
-
-Pull Requests are expected to be validated with PHP CS Fixer using the following standards. A config file for this is included in the repo.
-
-```
-@PSR2, @Symfony, -phpdoc_annotation_without_dot, -phpdoc_no_alias_tag, -phpdoc_separation, -yoda_style
-```
-
-Any help with UserSpice can be asked in their [Discord](https://discord.gg/j25FeHu).
+1. On a test copy, verify the settings above. Remove direct plugin includes and replace calls to `IPCheck_*` helpers, which disappear after deactivation.
+2. Call `ipCheck()` without arguments. Native `ipCheck(true)` leaves `REMOTE_ADDR` unchanged. The named `replace_ip` argument raises an error.
+3. Choose **Plugin Manager > Deactivate** for IPCheck CloudFlare. On the next request, confirm `ipCheck()` returns the visitor's IP and the logs record it. Test your IP-based rules.
