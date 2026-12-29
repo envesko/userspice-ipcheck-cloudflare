@@ -1,6 +1,6 @@
 # IPCheck CloudFlare (Deprecated)
 
-On new UserSpice 6.2.1 sites, use native `ipCheck()` without this plugin. When active, plugin version 1.0.0 overrides `ipCheck()` and can return Cloudflare's edge IP instead of the visitor's IP.
+On UserSpice 6.2.1, use native `ipCheck()` without this plugin. When active, plugin version 1.0.0 overrides `ipCheck()` and can return Cloudflare's edge IP instead of the visitor's IP.
 
 ## Configure native IP detection
 
@@ -16,6 +16,8 @@ After loading `users/init.php`, use the return value of `ipCheck()` for the visi
 
 ## Migrate an existing site
 
-1. On a test copy, verify the settings above. Remove direct plugin includes and replace calls to `IPCheck_*` helpers, which disappear after deactivation.
+On a test copy, check the UserSpice version. If the site runs an older release such as 5.3.1, upgrade the copy to 6.2.1 before configuring **Admin > Proxy & CDN** or deactivating IPCheck CloudFlare.
+
+1. Verify the settings above. Remove direct plugin includes and replace calls to `IPCheck_*` helpers, which disappear after deactivation.
 2. Call `ipCheck()` without arguments. Native `ipCheck(true)` leaves `REMOTE_ADDR` unchanged. The named `replace_ip` argument raises an error.
 3. Choose **Plugin Manager > Deactivate** for IPCheck CloudFlare. On the next request, confirm `ipCheck()` returns the visitor's IP and the logs record it. Test your IP-based rules.
